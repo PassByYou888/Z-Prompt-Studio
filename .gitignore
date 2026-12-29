@@ -1,0 +1,19 @@
+# Local runtime data, build outputs and temporary files (never commit)
+data/
+build/
+Temp/
+bin/
+*.log
+*.status.txt
+__pycache__/
+*.pyc
+*.o
+*.ppu
+*.or
+*.exe
+*.dll
+*.so
+*.db
+*.sqlite
+*.zip
+release/

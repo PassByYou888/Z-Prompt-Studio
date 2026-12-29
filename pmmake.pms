@@ -1,0 +1,48 @@
+# Z-Prompt Studio PascalMake definition (desktop UI + CLI/MCP sharing the src core).
+# All paths are relative to this script; no drive letters or machine paths.
+# Validate: pmmake pmmake.pms --dry-run
+# Build:    lazbuild ZPromptStudio/ZPromptStudio.lpi --bm=Release
+#           lazbuild ZPromptCLI/ZPromptCLI.lpi --bm=Release
+
+defaults begin
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Release;
+  defaultmode = Release;
+  unitpath    = 'src';
+  output      = 'build/bin/laz';
+  intdir      = 'Temp/dcu';
+  emitpaths   = off;
+end
+
+project ZPromptStudioUI begin
+  kind     = lcl;
+  apptype  = gui;
+  requires = 'LCL', 'LazUtils', 'FCL';
+  source   = 'ZPromptStudio/ZPromptStudio.lpr';
+  intdir   = 'Temp/dcu/ZPromptStudioUI';
+  unit     = 'ZPromptStudio/ZPromptStudio.Main.pas',
+             'ZPromptStudio/ZPromptStudio.SettingsForm.pas',
+             'ZPromptStudio/ZPromptStudio.VarsForm.pas',
+             'ZPromptStudio/ZPromptStudio.ConfirmForm.pas',
+             'ZPromptStudio/ZPromptStudio.Theme.pas',
+             'src/ZPrompt.Core.pas',
+             'src/ZPrompt.Store.pas',
+             'src/ZPrompt.Polish.pas',
+             'src/ZPrompt.ASR.pas',
+             'src/ZPrompt.Settings.pas',
+             'src/ZPrompt.Capture.pas';
+end
+
+project ZPromptCLI begin
+  kind     = console;
+  requires = 'FCL';
+  source   = 'ZPromptCLI/ZPromptCLI.lpr';
+  intdir   = 'Temp/dcu/ZPromptCLI';
+  unit     = 'src/ZPrompt.Core.pas',
+             'src/ZPrompt.Store.pas',
+             'src/ZPrompt.Polish.pas',
+             'src/ZPrompt.ASR.pas',
+             'src/ZPrompt.Settings.pas',
+             'src/ZPrompt.CLI.pas';
+end
