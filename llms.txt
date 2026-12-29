@@ -1,0 +1,17 @@
+# Z-Prompt Studio
+
+Local prompt asset workbench for Windows (desktop GUI + CLI + MCP stdio server): record -> polish -> store -> reuse.
+
+- Project: Z-Prompt Studio (prompt library, prompt notes, prompt polish templates, variable placeholders, prompt reuse, MCP prompt tools).
+- Status: v1.0.0. A0 reuse audit, A1 core slice, A2 desktop UI, A3 CLI + MCP server, A4 docs and gates. CLI selftest 26/26, GUI smoke 16/16, real keyboard/mouse GUI E2E 25/25, MCP stdio E2E 14/14.
+- Pipeline: capture (manual / clipboard / voice dictation via zASR-Studio audio file) -> polish with one of 4 templates (simplify, structured, role, translate; offline rules by default, optional OpenAI-compatible LLM) -> save to local SQLite -> search, tag-filter, favorite, copy or fill `{{variables}}` and reuse.
+- GUI: build/bin/laz/ZPromptStudio.exe (Lazarus/FPC LCL, .lfm + .pas pairs, light and dark themes, 1220x780 main window, tray icon, global hotkey Ctrl+Alt+P, settings and variable dialogs plus a Chinese confirm dialog).
+- CLI: build/bin/laz/ZPromptCLI.exe [list|search|add|polish|export|import|tags|asr-health|asr|route|--mcp-stdio|--selftest|--version|--help].
+- MCP stdio server: ZPromptCLI.exe --mcp-stdio --data=<dir>; line-delimited JSON-RPC 2.0 (protocol 2024-11-05); 8 tools: prompt_list, prompt_search, prompt_add, prompt_get, prompt_delete, prompt_polish, prompt_transcribe, prompt_route.
+- Storage: <data-dir>/prompts.db (SQLite through system winsqlite3.dll) and <data-dir>/settings.ini. Data dir order: --data=<dir> > ZPROMPT_DATA_DIR > <exe-dir>/data.
+- Voice dictation: picks an audio file and calls a local zASR-Studio HTTP service (/api/health, /api/transcribe_path, /api/text/process, /api/route, default http://127.0.0.1:8781). No microphone capture; no global keyboard hook. Focus delivery is off by default.
+- Key docs: README.md, README_en.md, docs/PRODUCT.md, docs/REUSE_AUDIT.md, docs/architecture.md, docs/DESIGN.md, docs/UI_DESIGN.md, docs/CLI.md, docs/MCP_API.md, docs/verification.md, PLATFORM_COMPATIBILITY.md, THIRD_PARTY_NOTICES.md, CHANGELOG.md.
+- Screenshots: docs/images/01_main_light.png, 02_polish.png, 03_polished_applied.png, 04_main_dark.png, 05_settings.png, 06_vars.png, 07_empty.png, 08_confirm_delete.png.
+- Tests: CLI --selftest, GUI --smoke, scripts/gui_e2e.py (real input), scripts/mcp_e2e.py, scripts/capture_shots.ps1 (single-window client-area capture).
+- Known boundary: the desktop app calls the already-running zASR-Studio over HTTP; zShell + LingoFuse child-process management is documented as not yet wired in docs/architecture.md. The translate template falls back to an English wrapper instruction when no LLM is configured.
+- License: MIT; third-party notices in THIRD_PARTY_NOTICES.md.
