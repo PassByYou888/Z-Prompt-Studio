@@ -9,17 +9,21 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, Grids,
-  ZPrompt.Core, ZPromptStudio.Theme, ZPromptStudio.ConfirmForm;
+  ZPrompt.Core, ZPromptStudio.Theme, ZPromptStudio.UiKit, ZPromptStudio.ConfirmForm;
 
 type
   TZPromptVarsForm = class(TForm)
-    LblTitle: TLabel;
-    LblHint: TLabel;
+    Header: TZPromptDialogHeader;
     PanelFooter: TPanel;
-    BtnOk: TButton;
-    BtnCancel: TButton;
+    DividerFoot: TZPromptDivider;
+    LblFooterHint: TLabel;
+    BtnOk: TZPromptButton;
+    BtnCancel: TZPromptButton;
+    PanelBody: TPanel;
+    CardVars: TZPromptCard;
     GridVars: TStringGrid;
     LblPreview: TLabel;
+    CardPreview: TZPromptCard;
     MemoPreview: TMemo;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -53,16 +57,21 @@ procedure TZPromptVarsForm.ApplyTheme;
 var
   P: TPromptPalette;
 begin
-  P := PromptPalette(False);
+  P := GPromptPalette;
   Color := P.Bg;
-  LblTitle.Font.Color := P.Text;
-  LblHint.Font.Color := P.Text2;
-  LblPreview.Font.Color := P.Text;
   PanelFooter.Color := P.Surface;
+  PanelBody.Color := P.Bg;
+  CardVars.Color := P.Bg;
+  CardPreview.Color := P.Bg;
+  LblPreview.Font.Color := P.Text;
+  LblFooterHint.Font.Color := P.Muted;
   StyleGrid(GridVars, P);
+  GridVars.Color := P.Surface;
+  GridVars.FixedColor := P.Surface2;
+  GridVars.GridLineColor := P.GridLine;
+  GridVars.Font.Color := P.Text;
   StyleMemo(MemoPreview, P, True);
-  StyleButton(BtnOk, P, True);
-  StyleButton(BtnCancel, P);
+  RefreshPromptTree(Self);
 end;
 
 procedure TZPromptVarsForm.FormShow(Sender: TObject);
@@ -85,10 +94,13 @@ begin
   GridVars.ColCount := 2;
   GridVars.RowCount := FNames.Count + 1;
   GridVars.FixedRows := 1;
+  GridVars.RowHeights[0] := 32;
+  for I := 1 to GridVars.RowCount - 1 do
+    GridVars.RowHeights[I] := 34;
   GridVars.Cells[0, 0] := '变量';
   GridVars.Cells[1, 0] := '值';
-  GridVars.ColWidths[0] := 220;
-  GridVars.ColWidths[1] := 360;
+  GridVars.ColWidths[0] := 210;
+  GridVars.ColWidths[1] := 458;
   for I := 0 to FNames.Count - 1 do
   begin
     GridVars.Cells[0, I + 1] := '{{' + FNames[I] + '}}';

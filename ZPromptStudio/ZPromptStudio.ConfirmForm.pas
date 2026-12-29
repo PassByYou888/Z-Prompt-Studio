@@ -9,15 +9,17 @@ unit ZPromptStudio.ConfirmForm;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ZPromptStudio.Theme;
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, LCLType,
+  ZPromptStudio.Theme, ZPromptStudio.UiKit;
 
 type
   TZPromptConfirmForm = class(TForm)
+    Header: TZPromptDialogHeader;
     LblMsg: TLabel;
-    BtnOk: TButton;
-    BtnCancel: TButton;
+    BtnOk: TZPromptButton;
+    BtnCancel: TZPromptButton;
     procedure FormShow(Sender: TObject);
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure BtnOkClick(Sender: TObject);
     procedure BtnCancelClick(Sender: TObject);
   public
@@ -54,17 +56,40 @@ procedure TZPromptConfirmForm.FormShow(Sender: TObject);
 var
   P: TPromptPalette;
 begin
-  P := PromptPalette(False);
-  Color := P.Surface;
+  P := GPromptPalette;
+  Color := P.Bg;
+  Header.Title := Caption;
+  Header.Badge := 'CONFIRM';
+  if DangerAction then
+  begin
+    Header.Glyph := 'trash';
+    Header.Subtitle := '此操作无法撤销，请再次确认';
+    BtnOk.Kind := pbkDanger;
+    BtnOk.Glyph := 'trash';
+  end
+  else
+  begin
+    Header.Glyph := 'bolt';
+    Header.Subtitle := '请确认是否继续';
+    BtnOk.Kind := pbkPrimary;
+    BtnOk.Glyph := 'check';
+  end;
+  Header.Invalidate;
   LblMsg.Caption := MsgText;
   LblMsg.Font.Color := P.Text;
   BtnOk.Caption := OkCaption;
-  if DangerAction then
-    StyleButton(BtnOk, P, False, True)
-  else
-    StyleButton(BtnOk, P, True);
-  StyleButton(BtnCancel, P);
-  BtnOk.Font.Style := [fsBold];
+  BtnOk.Invalidate;
+  RefreshPromptTree(Self);
+  BtnOk.SetFocus;
+end;
+
+procedure TZPromptConfirmForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_ESCAPE then
+  begin
+    ModalResult := mrCancel;
+    Key := 0;
+  end;
 end;
 
 procedure TZPromptConfirmForm.BtnOkClick(Sender: TObject);

@@ -1,6 +1,7 @@
 unit ZPromptStudio.SettingsForm;
 
-{ Z-Prompt Studio 设置对话框：服务地址、聚焦投递开关、模板管理、清空全部提示词。 }
+{ Z-Prompt Studio 设置对话框：服务地址、聚焦投递开关、模板管理、清空全部提示词。
+  界面沿用 Z 系 Flux Workbench 风格：渐变图标头 + 圆角卡片 + 扁平按钮。 }
 
 {$mode objfpc}{$H+}
 {$codepage utf8}
@@ -10,41 +11,47 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ZPrompt.Core, ZPrompt.Store, ZPrompt.Settings, ZPrompt.ASR, ZPrompt.Polish,
-  ZPromptStudio.Theme;
+  ZPromptStudio.Theme, ZPromptStudio.UiKit;
 
 type
   TZPromptSettingsForm = class(TForm)
-    PanelHeader: TPanel;
-    LblTitle: TLabel;
-    LblSub: TLabel;
+    Header: TZPromptDialogHeader;
     PanelFooter: TPanel;
-    BtnSave: TButton;
-    BtnCancel: TButton;
+    DividerFoot: TZPromptDivider;
+    LblFooterHint: TLabel;
+    BtnSave: TZPromptButton;
+    BtnCancel: TZPromptButton;
     PanelBody: TPanel;
+    CardService: TZPromptCard;
     LblService: TLabel;
     LblAsr: TLabel;
+    CardEditAsr: TZPromptCard;
     EditAsr: TEdit;
-    BtnTestAsr: TButton;
+    BtnTestAsr: TZPromptButton;
     LblAsrState: TLabel;
     LblLlm: TLabel;
+    CardEditLlm: TZPromptCard;
     EditLlm: TEdit;
     LblLlmHint: TLabel;
     LblModel: TLabel;
+    CardEditModel: TZPromptCard;
     EditModel: TEdit;
     ChkRoute: TCheckBox;
+    CardTemplates: TZPromptCard;
     LblTplTitle: TLabel;
+    CardTplList: TZPromptCard;
     ListBoxTemplates: TListBox;
-    LblTplName: TLabel;
+    CardTplName: TZPromptCard;
     EditTplName: TEdit;
-    LblTplBody: TLabel;
+    CardTplBody: TZPromptCard;
     MemoTplBody: TMemo;
-    BtnTplAdd: TButton;
-    BtnTplSave: TButton;
-    BtnTplDelete: TButton;
+    BtnTplAdd: TZPromptButton;
+    BtnTplSave: TZPromptButton;
+    BtnTplDelete: TZPromptButton;
     LblTplHint: TLabel;
-    LblDataTitle: TLabel;
+    CardData: TZPromptCard;
     LblData: TLabel;
-    BtnClearAll: TButton;
+    BtnClearAll: TZPromptButton;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure BtnTestAsrClick(Sender: TObject);
@@ -81,42 +88,43 @@ procedure TZPromptSettingsForm.ApplyTheme;
 var
   P: TPromptPalette;
 begin
-  P := PromptPalette(FSettings.Theme = 'dark');
+  SetPromptTheme((FSettings <> nil) and (FSettings.Theme = 'dark'));
+  P := GPromptPalette;
   Color := P.Bg;
-  PanelHeader.Color := P.Surface;
   PanelFooter.Color := P.Surface;
   PanelBody.Color := P.Bg;
-  LblTitle.Font.Color := P.Text;
-  LblSub.Font.Color := P.Muted;
+  CardService.Color := P.Bg;
+  CardTemplates.Color := P.Bg;
+  CardData.Color := P.Bg;
+  CardEditAsr.Color := P.Surface;
+  CardEditLlm.Color := P.Surface;
+  CardEditModel.Color := P.Surface;
+  CardTplName.Color := P.Surface;
+  CardTplList.Color := P.Surface;
+  CardTplBody.Color := P.Surface;
+
   LblService.Font.Color := P.Text;
   LblTplTitle.Font.Color := P.Text;
-  LblDataTitle.Font.Color := P.Text;
   LblAsr.Font.Color := P.Text2;
   LblLlm.Font.Color := P.Text2;
   LblModel.Font.Color := P.Text2;
-  LblTplName.Font.Color := P.Text2;
-  LblTplBody.Font.Color := P.Text2;
   LblLlmHint.Font.Color := P.Muted;
   LblTplHint.Font.Color := P.Muted;
+  LblFooterHint.Font.Color := P.Muted;
   LblData.Font.Color := P.Text2;
-  LblAsrState.Font.Color := P.Text2;
+  LblAsrState.Font.Color := P.Muted;
   ChkRoute.Font.Color := P.Text;
+
   StyleEdit(EditAsr, P);
   StyleEdit(EditLlm, P);
   StyleEdit(EditModel, P);
   StyleEdit(EditTplName, P);
   StyleMemo(MemoTplBody, P);
-  ListBoxTemplates.Color := P.InputBg;
+  ListBoxTemplates.Color := P.Surface;
   ListBoxTemplates.Font.Color := P.Text;
   ListBoxTemplates.Font.Name := 'Microsoft YaHei UI';
   ListBoxTemplates.Font.Height := -13;
-  StyleButton(BtnSave, P, True);
-  StyleButton(BtnCancel, P);
-  StyleButton(BtnTestAsr, P);
-  StyleButton(BtnTplAdd, P);
-  StyleButton(BtnTplSave, P);
-  StyleButton(BtnTplDelete, P);
-  StyleButton(BtnClearAll, P, False, True);
+  RefreshPromptTree(Self);
 end;
 
 procedure TZPromptSettingsForm.FormShow(Sender: TObject);
@@ -180,8 +188,6 @@ var
   I: Integer;
   Tpls: TPromptTemplateArray;
 begin
-  if FLoading then
-    Exit;
   I := ListBoxTemplates.ItemIndex;
   if I < 0 then
     Exit;
@@ -198,7 +204,7 @@ var
   Info: string;
   P: TPromptPalette;
 begin
-  P := PromptPalette(FSettings.Theme = 'dark');
+  P := GPromptPalette;
   LblAsrState.Caption := '状态：正在连接…';
   Application.ProcessMessages;
   if ASRHealth(EditAsr.Text, 3000, Info) then

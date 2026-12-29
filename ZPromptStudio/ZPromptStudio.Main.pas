@@ -1,4 +1,4 @@
-﻿unit ZPromptStudio.Main;
+unit ZPromptStudio.Main;
 
 { Z-Prompt Studio 主窗口：
   - 左侧提示词库列表（搜索 / 标签筛选 / 只看收藏）
@@ -16,62 +16,69 @@ uses
   Classes, SysUtils, StrUtils, Types, Forms, Controls, Graphics, Dialogs, StdCtrls,
   ExtCtrls, Grids, Clipbrd, ComCtrls, Menus, LCLType, LMessages, Math,
   ZPrompt.Core, ZPrompt.Store, ZPrompt.Settings, ZPrompt.Polish, ZPrompt.ASR,
-  ZPrompt.Capture, ZPromptStudio.Theme, ZPromptStudio.SettingsForm, ZPromptStudio.VarsForm,
-  ZPromptStudio.ConfirmForm
+  ZPrompt.Capture, ZPromptStudio.Theme, ZPromptStudio.Render, ZPromptStudio.UiKit,
+  ZPromptStudio.SettingsForm, ZPromptStudio.VarsForm, ZPromptStudio.ConfirmForm
   {$IFDEF MSWINDOWS}, Windows{$ENDIF};
 
 type
   TZPromptStudioForm = class(TForm)
+    Rail: TZPromptRail;
+    PanelRight: TPanel;
     PanelTop: TPanel;
+    LogoTile: TZPromptLogoTile;
     LblBrand: TLabel;
     LblSub: TLabel;
-    BtnExport: TButton;
-    BtnImport: TButton;
-    BtnSettings: TButton;
-    BtnTheme: TButton;
-    PanelSearch: TPanel;
-    LblSearch: TLabel;
+    CardSearch: TZPromptCard;
+    GlyphSearch: TZPromptGlyph;
     EditSearch: TEdit;
-    LblTag: TLabel;
     ComboTag: TComboBox;
-    ChkFav: TCheckBox;
-    BtnNew: TButton;
-    BtnClip: TButton;
-    BtnVoice: TButton;
-    LblAsr: TLabel;
+    BtnClip: TZPromptButton;
+    BtnVoice: TZPromptButton;
+    BtnTheme: TZPromptButton;
+    BtnSettings: TZPromptButton;
+    BtnExport: TZPromptButton;
+    BtnImport: TZPromptButton;
     PanelStatus: TPanel;
     LblStatus: TLabel;
+    LblAsr: TLabel;
     PanelMain: TPanel;
-    PanelList: TPanel;
-    LblListCaption: TLabel;
-    GridPrompts: TStringGrid;
+    PanelList: TZPromptCard;
+    LblListTitle: TLabel;
+    PillCount: TZPromptPill;
+    ChkFav: TCheckBox;
+    BtnNew: TZPromptButton;
+    DividerList: TZPromptDivider;
+    GridPrompts: TZPromptList;
     Splitter: TSplitter;
-    PanelDetail: TPanel;
+    PanelDetail: TZPromptCard;
     PanelMeta: TPanel;
-    LblTitle: TLabel;
-    EditTitle: TEdit;
-    LblTags: TLabel;
-    EditTags: TEdit;
     LblMeta: TLabel;
-    PanelActions: TPanel;
-    BtnSave: TButton;
-    BtnFavorite: TButton;
-    BtnCopy: TButton;
-    BtnRoute: TButton;
-    BtnVariables: TButton;
-    BtnDelete: TButton;
     LblActionsHint: TLabel;
+    CardTitle: TZPromptCard;
+    EditTitle: TEdit;
+    CardTags: TZPromptCard;
+    EditTags: TEdit;
+    LblTagsHint: TLabel;
+    BtnSave: TZPromptButton;
+    BtnFavorite: TZPromptButton;
+    BtnCopy: TZPromptButton;
+    BtnRoute: TZPromptButton;
+    BtnVariables: TZPromptButton;
+    BtnDelete: TZPromptButton;
     PanelPolish: TPanel;
+    DividerPolish: TZPromptDivider;
     LblPolishTitle: TLabel;
+    LblPolishStatus: TLabel;
     LblStyle: TLabel;
     ComboStyle: TComboBox;
-    BtnPolish: TButton;
-    BtnApplyPolish: TButton;
-    BtnRestore: TButton;
-    LblPolishStatus: TLabel;
+    BtnPolish: TZPromptButton;
+    BtnApplyPolish: TZPromptButton;
+    BtnRestore: TZPromptButton;
+    CardPolishBody: TZPromptCard;
     MemoPolish: TMemo;
     PanelBody: TPanel;
     LblBody: TLabel;
+    CardBody: TZPromptCard;
     MemoBody: TMemo;
     OpenDialogImport: TOpenDialog;
     SaveDialogExport: TSaveDialog;
@@ -79,6 +86,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormShow(Sender: TObject);
+    procedure RailClick(Sender: TObject);
     procedure BtnThemeClick(Sender: TObject);
     procedure BtnSettingsClick(Sender: TObject);
     procedure BtnExportClick(Sender: TObject);
@@ -202,11 +210,8 @@ begin
   FStore.Open;
 
   ComboStyle.ItemIndex := 0;
-  GridPrompts.RowCount := 1;
-  GridPrompts.Cells[0, 0] := '标题';
-  GridPrompts.Cells[1, 0] := '标签';
-  GridPrompts.Cells[2, 0] := '使用';
-  GridPrompts.Cells[3, 0] := '收藏';
+  GridPrompts.Row := 0;
+  GridPrompts.ClearRows;
 
   SetupTray;
 
@@ -365,73 +370,60 @@ procedure TZPromptStudioForm.ApplyTheme;
 var
   P: TPromptPalette;
 begin
-  P := PromptPalette(FSettings.Theme = 'dark');
+  SetPromptTheme(FSettings.Theme = 'dark');
+  P := GPromptPalette;
   Color := P.Bg;
-  PanelTop.Color := P.Surface;
-  PanelSearch.Color := P.Surface2;
+
+  PanelRight.Color := P.Bg;
+  PanelTop.Color := P.HeaderBg;
+  PanelStatus.Color := P.Surface;
+
+  LblBrand.Font.Color := P.Text;
+  LblSub.Font.Color := P.Muted;
+  LblListTitle.Font.Color := P.Text;
+  LblMeta.Font.Color := P.Muted;
+  LblActionsHint.Font.Color := P.Muted;
+  LblTagsHint.Font.Color := P.Muted;
+  LblPolishTitle.Font.Color := P.Text;
+  LblStyle.Font.Color := P.Text2;
+  LblPolishStatus.Font.Color := P.Muted;
+  LblBody.Font.Color := P.Text2;
+  ChkFav.Font.Color := P.Text;
+  LblStatus.Font.Color := P.Text2;
+  LblStatus.Font.Name := 'Microsoft YaHei UI';
+  LblStatus.Font.Height := -12;
+
+  { 卡片：Color 为圆角外的父背景色，圆角内填色由 Role 决定 }
+  CardSearch.Color := P.HeaderBg;
   PanelMain.Color := P.Bg;
   PanelList.Color := P.Bg;
   PanelDetail.Color := P.Bg;
   PanelMeta.Color := P.Surface;
-  PanelActions.Color := P.Surface;
   PanelPolish.Color := P.Surface;
   PanelBody.Color := P.Surface;
-
-  LblBrand.Font.Color := P.Accent;
-  LblSub.Font.Color := P.Muted;
-  LblSearch.Font.Color := P.Text2;
-  LblTag.Font.Color := P.Text2;
-  LblListCaption.Font.Color := P.Text;
-  LblTitle.Font.Color := P.Text2;
-  LblTags.Font.Color := P.Text2;
-  LblMeta.Font.Color := P.Muted;
-  LblActionsHint.Font.Color := P.Muted;
-  LblPolishTitle.Font.Color := P.Text;
-  LblStyle.Font.Color := P.Text2;
-  LblPolishStatus.Font.Color := P.Text2;
-  LblBody.Font.Color := P.Text2;
-  ChkFav.Font.Color := P.Text;
-
-  StyleButton(BtnTheme, P);
-  StyleButton(BtnSettings, P);
-  StyleButton(BtnImport, P);
-  StyleButton(BtnExport, P);
-  StyleButton(BtnNew, P);
-  StyleButton(BtnClip, P);
-  StyleButton(BtnVoice, P);
-  StyleButton(BtnSave, P, True);
-  StyleButton(BtnFavorite, P);
-  StyleButton(BtnCopy, P);
-  StyleButton(BtnRoute, P);
-  StyleButton(BtnVariables, P);
-  StyleButton(BtnDelete, P, False, True);
-  StyleButton(BtnPolish, P, True);
-  StyleButton(BtnApplyPolish, P);
-  StyleButton(BtnRestore, P);
+  CardTitle.Color := P.Surface;
+  CardTags.Color := P.Surface;
+  CardBody.Color := P.Surface;
+  CardPolishBody.Color := P.Surface;
 
   StyleEdit(EditSearch, P);
   StyleEdit(EditTitle, P);
   StyleEdit(EditTags, P);
   StyleMemo(MemoBody, P);
   StyleMemo(MemoPolish, P, True);
-  StyleGrid(GridPrompts, P);
-  PanelStatus.Color := P.Surface2;
-  LblStatus.Font.Color := P.Text2;
-  LblStatus.Font.Name := 'Microsoft YaHei UI';
-  LblStatus.Font.Height := -12;
-  ComboTag.Color := P.InputBg;
-  ComboTag.Font.Color := P.Text;
-  ComboStyle.Color := P.InputBg;
-  ComboStyle.Font.Color := P.Text;
+  StyleCombo(ComboTag, P);
+  StyleCombo(ComboStyle, P);
+  Splitter.Color := P.Bg;
 
-  BtnTheme.Caption := '浅色主题';
   if FSettings.Theme = 'dark' then
-    BtnTheme.Caption := '浅色主题'
+    BtnTheme.Hint := '切换到浅色主题'
   else
-    BtnTheme.Caption := '深色主题';
-  if FSettings.Theme = 'dark' then
-    BtnTheme.Caption := '浅色主题';
-  Invalidate;
+    BtnTheme.Hint := '切换到深色主题';
+  if ChkFav.Checked then
+    Rail.ActiveIndex := 1
+  else
+    Rail.ActiveIndex := 0;
+  RefreshPromptTree(Self);
 end;
 
 procedure TZPromptStudioForm.UpdateStatus(const S: string);
@@ -480,7 +472,7 @@ end;
 
 procedure TZPromptStudioForm.LoadList(ASelectId: Integer);
 var
-  I, Row, SelRow: Integer;
+  I, SelRow: Integer;
   TagFilter: string;
 begin
   FLoading := True;
@@ -489,29 +481,13 @@ begin
     if ComboTag.ItemIndex > 0 then
       TagFilter := ComboTag.Items[ComboTag.ItemIndex];
     FStore.ListPrompts(EditSearch.Text, TagFilter, ChkFav.Checked, FItems);
-    GridPrompts.RowCount := Max(2, Length(FItems) + 1);
+    GridPrompts.ClearRows;
+    for I := 0 to High(FItems) do
+      GridPrompts.AddRow(FItems[I].Title, FItems[I].Tags, FItems[I].UseCount, FItems[I].Favorite);
+    PillCount.Caption := IntToStr(Length(FItems));
     SetLength(FRowIds, Length(FItems));
     for I := 0 to Length(FRowIds) - 1 do
-      FRowIds[I] := 0;
-    for I := 0 to High(FItems) do
-    begin
-      Row := I + 1;
       FRowIds[I] := FItems[I].Id;
-      GridPrompts.Cells[0, Row] := FItems[I].Title;
-      GridPrompts.Cells[1, Row] := FItems[I].Tags;
-      GridPrompts.Cells[2, Row] := IntToStr(FItems[I].UseCount);
-      if FItems[I].Favorite then
-        GridPrompts.Cells[3, Row] := '★'
-      else
-        GridPrompts.Cells[3, Row] := '';
-    end;
-    if Length(FItems) = 0 then
-    begin
-      GridPrompts.Cells[0, 1] := '';
-      GridPrompts.Cells[1, 1] := '';
-      GridPrompts.Cells[2, 1] := '';
-      GridPrompts.Cells[3, 1] := '';
-    end;
     SelRow := -1;
     if ASelectId > 0 then
       for I := 0 to High(FRowIds) do
@@ -588,6 +564,33 @@ begin
   end;
 end;
 
+procedure TZPromptStudioForm.RailClick(Sender: TObject);
+begin
+  case Rail.LastHit of
+    0:
+      begin
+        FLoading := True;
+        EditSearch.Text := '';
+        ComboTag.ItemIndex := 0;
+        ChkFav.Checked := False;
+        FLoading := False;
+        ApplyTheme;
+        LoadList(FCurrentId);
+        UpdateStatus('已显示全部提示词');
+      end;
+    1:
+      begin
+        ChkFav.Checked := not ChkFav.Checked;
+        if ChkFav.Checked then
+          UpdateStatus('只看收藏')
+        else
+          UpdateStatus('已取消只看收藏');
+      end;
+    2: BtnSettingsClick(Sender);
+    3: BtnThemeClick(Sender);
+  end;
+end;
+
 procedure TZPromptStudioForm.EditSearchChange(Sender: TObject);
 begin
   if not FLoading then
@@ -602,8 +605,13 @@ end;
 
 procedure TZPromptStudioForm.ChkFavChange(Sender: TObject);
 begin
-  if not FLoading then
-    LoadList(FCurrentId);
+  if FLoading then
+    Exit;
+  if ChkFav.Checked then
+    Rail.ActiveIndex := 1
+  else
+    Rail.ActiveIndex := 0;
+  LoadList(FCurrentId);
 end;
 
 procedure TZPromptStudioForm.BtnNewClick(Sender: TObject);
@@ -1135,8 +1143,9 @@ begin
     Lines.Add('version=' + ZPROMPT_VERSION);
     Check('form_visible', Visible);
     Check('title_caption', Caption <> '');
-    Check('grid_columns', (GridPrompts.ColCount = 4) and (GridPrompts.FixedRows = 1));
+    Check('list_rows', (GridPrompts.Count = Length(FItems)) and (GridPrompts.Row >= 0));
     Check('style_items', ComboStyle.Items.Count = 4);
+    Check('rail_items', Rail.ActiveIndex >= 0);
     Check('store_open', FStore.IsOpen);
 
     Before := FStore.CountPrompts;
@@ -1155,10 +1164,10 @@ begin
     { 主题切换往返 }
     FSettings.Theme := 'dark';
     ApplyTheme;
-    Check('theme_dark', Color = DarkPromptPalette.Bg);
+    Check('theme_dark', (Color = DarkPromptPalette.Bg) and (Pos('浅色', BtnTheme.Hint) > 0));
     FSettings.Theme := 'light';
     ApplyTheme;
-    Check('theme_light', Color = LightPromptPalette.Bg);
+    Check('theme_light', (Color = LightPromptPalette.Bg) and (Pos('深色', BtnTheme.Hint) > 0));
 
     { 润色四种模板 }
     OutS := RulePolish(STYLE_SIMPLIFY, '');

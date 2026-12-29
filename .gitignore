@@ -16,4 +16,4 @@ __pycache__/
 *.db
 *.sqlite
 *.zip
-release/
+release/*.res

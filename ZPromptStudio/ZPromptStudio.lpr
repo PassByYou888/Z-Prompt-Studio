@@ -7,8 +7,10 @@ program ZPromptStudio;
 {$mode objfpc}{$H+}
 {$codepage utf8}
 
+{$R *.res}
+
 uses
-  SysUtils, Interfaces, Forms, ZPromptStudio.Main;
+  SysUtils, Classes, Interfaces, Forms, ZPromptStudio.Main;
 
 begin
   { 预热 FPC RTL 的字符串比较路径：在 LCL GUI 进程中首次调用 AnsiCompareText 会触发
@@ -22,6 +24,19 @@ begin
   Application.Scaled := True;
   Application.Title := 'Z-Prompt Studio';
   Application.Initialize;
-  Application.CreateForm(TZPromptStudioForm, MainForm);
+  try
+    Application.CreateForm(TZPromptStudioForm, MainForm);
+  except
+    on E: Exception do
+    begin
+      with TStringList.Create do
+      begin
+        Add(E.ClassName + ': ' + E.Message);
+        SaveToFile(ExtractFilePath(ParamStr(0)) + 'startup_error.log');
+        Free;
+      end;
+      Halt(3);
+    end;
+  end;
   Application.Run;
 end.

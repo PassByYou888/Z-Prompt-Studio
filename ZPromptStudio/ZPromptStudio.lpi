@@ -9,7 +9,10 @@
             <Scaled Value="True"/>
             <ResourceType Value="res"/>
             <Icon Value="0"/>
-        </General>
+          <UseXPManifest Value="True"/>
+          <XPManifest>
+            <DpiAware Value="True/PM_V2"/>
+          </XPManifest></General>
         <BuildModes Count="1">
             <Item1 Name="Release" Default="True">
                 <CompilerOptions>
@@ -90,6 +93,18 @@
                 <ComponentName Value="ConfirmForm"/>
                 <HasResources Value="True"/>
                 <ResourceBaseClass Value="Form"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="ZPromptStudio.UiKit.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="ZPromptStudio.Render.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="ZPromptStudio.GdiPlus.pas"/>
                 <IsPartOfProject Value="True"/>
             </Unit>
             <Unit>

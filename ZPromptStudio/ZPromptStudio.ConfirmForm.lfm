@@ -1,22 +1,35 @@
 object ConfirmForm: TZPromptConfirmForm
   Left = 0
   Top = 0
-  Width = 480
-  Height = 200
+  Width = 520
+  Height = 260
   Caption = '确认'
-  Constraints.MinHeight = 190
-  Constraints.MinWidth = 460
-  Color = 15790320
+  Constraints.MinHeight = 240
+  Constraints.MinWidth = 500
+  Color = 16512499
   Font.Height = -13
   Font.Quality = fqCleartypeNatural
   Font.Name = 'Microsoft YaHei UI'
+  KeyPreview = True
   Position = poMainFormCenter
+  OnKeyDown = FormKeyDown
   OnShow = FormShow
+  object Header: TZPromptDialogHeader
+    Left = 0
+    Top = 0
+    Width = 520
+    Height = 76
+    Align = alTop
+    Title = '确认操作'
+    Subtitle = '请确认是否继续'
+    Glyph = 'bolt'
+    Badge = ''
+  end
   object LblMsg: TLabel
     Left = 24
-    Top = 24
-    Width = 432
-    Height = 96
+    Top = 98
+    Width = 472
+    Height = 88
     Anchors = [akTop, akLeft, akRight]
     AutoSize = False
     Caption = '确定要执行该操作吗？'
@@ -25,25 +38,26 @@ object ConfirmForm: TZPromptConfirmForm
     ParentFont = False
     WordWrap = True
   end
-  object BtnOk: TButton
-    Left = 236
-    Top = 140
-    Width = 100
-    Height = 36
+  object BtnOk: TZPromptButton
+    Left = 268
+    Top = 200
+    Width = 108
+    Height = 38
     Anchors = [akTop, akRight]
     Caption = '确定'
-    Default = True
+    Glyph = 'check'
+    Kind = pbkPrimary
     TabOrder = 0
     OnClick = BtnOkClick
   end
-  object BtnCancel: TButton
-    Left = 356
-    Top = 140
-    Width = 100
-    Height = 36
+  object BtnCancel: TZPromptButton
+    Left = 386
+    Top = 200
+    Width = 110
+    Height = 38
     Anchors = [akTop, akRight]
-    Cancel = True
     Caption = '取消'
+    Glyph = 'close'
     TabOrder = 1
     OnClick = BtnCancelClick
   end

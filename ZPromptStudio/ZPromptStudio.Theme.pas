@@ -1,8 +1,8 @@
 unit ZPromptStudio.Theme;
 
-{ Z-Prompt Studio 语义色板（浅色 / 深色），复用 Z 系 Flux 系列配色口径：
-  浅色：浅蓝灰底 + 白卡 + 靛蓝强调；深色：午夜蓝 + 浅色文字 + 亮靛蓝强调。
-  所有窗体只引用这里的语义色，不散落裸色值。 }
+{ Z-Prompt Studio 语义色板（浅色 / 深色），对齐 Z-Studio 2.15 Flux Workbench 视觉令牌：
+  浅色：浅蓝灰底 + 白卡片 + 靛蓝主色 + 青绿辅色；深色：午夜蓝层次 + 浅色文字 + 亮靛蓝强调。
+  所有窗体与自绘控件只引用这里的语义色，不散落裸色值。 }
 
 {$mode objfpc}{$H+}
 {$codepage utf8}
@@ -26,6 +26,7 @@ type
     Accent: TColor;
     AccentHover: TColor;
     AccentSoft: TColor;
+    Teal: TColor;
     OnAccent: TColor;
     Success: TColor;
     Warning: TColor;
@@ -36,16 +37,22 @@ type
     InputBg: TColor;
     HeaderBg: TColor;
     GridLine: TColor;
+    RailTop: TColor;
+    RailBottom: TColor;
   end;
+
+var
+  GPromptPalette: TPromptPalette;
 
 function LightPromptPalette: TPromptPalette;
 function DarkPromptPalette: TPromptPalette;
 function PromptPalette(ADark: Boolean): TPromptPalette;
+procedure SetPromptTheme(ADark: Boolean);
+function PromptThemeDark: Boolean;
 
-procedure StyleButton(ABtn: TButton; const P: TPromptPalette; APrimary: Boolean = False;
-  ADanger: Boolean = False);
 procedure StyleEdit(AEdit: TCustomEdit; const P: TPromptPalette; AReadOnly: Boolean = False);
 procedure StyleMemo(AMemo: TCustomMemo; const P: TPromptPalette; AReadOnly: Boolean = False);
+procedure StyleCombo(ACombo: TCustomComboBox; const P: TPromptPalette);
 procedure StyleGrid(AGrid: TStringGrid; const P: TPromptPalette);
 procedure StyleStatusBar(ABar: TStatusBar; const P: TPromptPalette);
 procedure SetLabelTone(ALabel: TLabel; AColor: TColor);
@@ -60,27 +67,30 @@ end;
 function LightPromptPalette: TPromptPalette;
 begin
   Result.Dark := False;
-  Result.Bg := C($F3, $F5, $F9);
+  Result.Bg := C($F3, $F5, $FB);
   Result.Surface := C($FF, $FF, $FF);
-  Result.Surface2 := C($F8, $FA, $FC);
-  Result.Border := C($CB, $D5, $E1);
-  Result.BorderSoft := C($E2, $E8, $F0);
+  Result.Surface2 := C($F1, $F4, $FA);
+  Result.Border := C($DC, $E3, $EF);
+  Result.BorderSoft := C($EB, $EF, $F7);
   Result.Text := C($0F, $17, $2A);
   Result.Text2 := C($33, $41, $55);
-  Result.Muted := C($5B, $6B, $80);
-  Result.Accent := C($4F, $46, $E5);
-  Result.AccentHover := C($43, $38, $CA);
-  Result.AccentSoft := C($E0, $E7, $FF);
+  Result.Muted := C($64, $74, $8B);
+  Result.Accent := C($43, $38, $CA);
+  Result.AccentHover := C($37, $30, $A3);
+  Result.AccentSoft := C($EE, $F2, $FF);
+  Result.Teal := C($0D, $94, $88);
   Result.OnAccent := clWhite;
   Result.Success := C($15, $80, $3D);
   Result.Warning := C($B4, $53, $09);
-  Result.Danger := C($B9, $1C, $1C);
-  Result.DangerSoft := C($FE, $E2, $E2);
-  Result.Hover := C($EE, $F2, $FF);
-  Result.Selection := C($E0, $E7, $FF);
+  Result.Danger := C($BE, $12, $3C);
+  Result.DangerSoft := C($FE, $E8, $EC);
+  Result.Hover := C($F3, $F6, $FC);
+  Result.Selection := C($E6, $EC, $FF);
   Result.InputBg := clWhite;
-  Result.HeaderBg := C($F1, $F5, $F9);
-  Result.GridLine := C($E2, $E8, $F0);
+  Result.HeaderBg := C($FF, $FF, $FF);
+  Result.GridLine := C($EC, $F0, $F6);
+  Result.RailTop := C($1E, $1B, $4B);
+  Result.RailBottom := C($0F, $17, $2A);
 end;
 
 function DarkPromptPalette: TPromptPalette;
@@ -89,24 +99,27 @@ begin
   Result.Bg := C($0B, $11, $20);
   Result.Surface := C($11, $1A, $2E);
   Result.Surface2 := C($17, $23, $3C);
-  Result.Border := C($33, $41, $55);
-  Result.BorderSoft := C($24, $32, $4A);
-  Result.Text := C($F1, $F5, $F9);
+  Result.Border := C($2A, $3A, $55);
+  Result.BorderSoft := C($1F, $2C, $45);
+  Result.Text := C($E6, $EE, $F9);
   Result.Text2 := C($CB, $D5, $E1);
   Result.Muted := C($94, $A3, $B8);
   Result.Accent := C($81, $8C, $F8);
   Result.AccentHover := C($A5, $B4, $FC);
   Result.AccentSoft := C($1E, $2A, $4F);
+  Result.Teal := C($2D, $D4, $BF);
   Result.OnAccent := C($0B, $11, $20);
-  Result.Success := C($4A, $DE, $80);
+  Result.Success := C($34, $D3, $99);
   Result.Warning := C($FB, $BF, $24);
-  Result.Danger := C($F8, $71, $71);
-  Result.DangerSoft := C($3B, $16, $16);
+  Result.Danger := C($FB, $71, $85);
+  Result.DangerSoft := C($3E, $1A, $27);
   Result.Hover := C($1B, $29, $44);
-  Result.Selection := C($26, $3B, $67);
-  Result.InputBg := C($0F, $19, $2C);
-  Result.HeaderBg := C($17, $23, $3C);
-  Result.GridLine := C($24, $32, $4A);
+  Result.Selection := C($1E, $2C, $56);
+  Result.InputBg := C($0E, $17, $2A);
+  Result.HeaderBg := C($0E, $17, $2A);
+  Result.GridLine := C($1F, $2C, $45);
+  Result.RailTop := C($17, $1A, $3D);
+  Result.RailBottom := C($08, $0E, $1C);
 end;
 
 function PromptPalette(ADark: Boolean): TPromptPalette;
@@ -117,55 +130,59 @@ begin
     Result := LightPromptPalette;
 end;
 
-procedure StyleButton(ABtn: TButton; const P: TPromptPalette; APrimary: Boolean = False;
-  ADanger: Boolean = False);
+procedure SetPromptTheme(ADark: Boolean);
 begin
-  ABtn.Font.Name := 'Microsoft YaHei UI';
-  ABtn.Font.Height := -13;
-  if ABtn.Font.Height < -19 then
-    ABtn.Font.Height := -13;
-  if APrimary then
-  begin
-    ABtn.Color := P.Accent;
-    ABtn.Font.Color := P.OnAccent;
-  end
-  else if ADanger then
-  begin
-    ABtn.Color := P.DangerSoft;
-    ABtn.Font.Color := P.Danger;
-  end
-  else
-  begin
-    ABtn.Color := P.Surface2;
-    ABtn.Font.Color := P.Text;
-  end;
+  GPromptPalette := PromptPalette(ADark);
+end;
+
+function PromptThemeDark: Boolean;
+begin
+  Result := GPromptPalette.Dark;
 end;
 
 procedure StyleEdit(AEdit: TCustomEdit; const P: TPromptPalette; AReadOnly: Boolean = False);
 begin
-  AEdit.Color := P.InputBg;
+  if AEdit = nil then
+    Exit;
   if AReadOnly then
-    AEdit.Color := P.Surface2;
+    AEdit.Color := P.Surface2
+  else
+    AEdit.Color := P.Surface;
   AEdit.Font.Color := P.Text;
   AEdit.Font.Name := 'Microsoft YaHei UI';
-  AEdit.Font.Height := -13;
 end;
 
 procedure StyleMemo(AMemo: TCustomMemo; const P: TPromptPalette; AReadOnly: Boolean = False);
 begin
-  AMemo.Color := P.InputBg;
+  if AMemo = nil then
+    Exit;
   if AReadOnly then
-    AMemo.Color := P.Surface2;
+    AMemo.Color := P.Surface2
+  else
+    AMemo.Color := P.Surface;
   { 正文区（正文 / 润色对比 / 模板说明 / 变量预览）统一 12 号字，满足中文正文不小于 12pt }
   AMemo.Font.Name := 'Microsoft YaHei UI';
   AMemo.Font.Size := 12;
   AMemo.Font.Color := P.Text;
+  AMemo.BorderStyle := bsNone;
+end;
+
+procedure StyleCombo(ACombo: TCustomComboBox; const P: TPromptPalette);
+begin
+  if ACombo = nil then
+    Exit;
+  ACombo.Color := P.Surface;
+  ACombo.Font.Color := P.Text;
+  ACombo.Font.Name := 'Microsoft YaHei UI';
+  ACombo.Font.Height := -13;
 end;
 
 procedure StyleGrid(AGrid: TStringGrid; const P: TPromptPalette);
 begin
+  if AGrid = nil then
+    Exit;
   AGrid.Color := P.Surface;
-  AGrid.FixedColor := P.HeaderBg;
+  AGrid.FixedColor := P.Surface2;
   AGrid.Font.Color := P.Text;
   AGrid.Font.Name := 'Microsoft YaHei UI';
   AGrid.Font.Height := -13;
@@ -174,13 +191,19 @@ end;
 
 procedure StyleStatusBar(ABar: TStatusBar; const P: TPromptPalette);
 begin
+  if ABar = nil then
+    Exit;
   ABar.Color := P.Surface2;
   ABar.Font.Color := P.Text2;
 end;
 
 procedure SetLabelTone(ALabel: TLabel; AColor: TColor);
 begin
-  ALabel.Font.Color := AColor;
+  if ALabel <> nil then
+    ALabel.Font.Color := AColor;
 end;
+
+initialization
+  SetPromptTheme(False);
 
 end.
