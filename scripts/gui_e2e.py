@@ -352,10 +352,10 @@ def main():
     check('start_count_5', base_count == 5, base_count)
 
     # ---------- 1) 新建：真实点击 + 中文输入 + 保存 ----------
-    click_client(hwnd, 632, 89)          # 新建
+    click_client(hwnd, 404, 105)         # 新建
     time.sleep(0.2)
-    ok1 = fill_field(hwnd, 700, 149, 'E2E测试标题')
-    ok2 = fill_field(hwnd, 520, 207, '测试,自动化')
+    ok1 = fill_field(hwnd, 700, 136, 'E2E测试标题')
+    ok2 = fill_field(hwnd, 560, 181, '测试,自动化')
     ok3 = fill_field(hwnd, 700, 380, 'E2E验收：请把 {{原文}} 改写成 {{风格}} 风格，输出三版。')
     check('typed_title', ok1)
     check('typed_tags', ok2)
@@ -365,10 +365,10 @@ def main():
     def saved_rows():
         return db_query('SELECT id,title,body,tags,source FROM prompts WHERE title=?', ('E2E测试标题',))
 
-    click_client(hwnd, 464, 249)         # 保存
+    click_client(hwnd, 538, 226)         # 保存
     time.sleep(0.5)
     if not saved_rows():
-        click_until(hwnd, 464, 249, lambda: len(saved_rows()) == 1, what='保存')
+        click_until(hwnd, 538, 226, lambda: len(saved_rows()) == 1, what='保存')
     rows = saved_rows()
     check('new_saved', len(rows) == 1, (rows[0][2][:24] if rows else 'missing'))
     if rows:
@@ -383,20 +383,20 @@ def main():
         r = db_query('SELECT favorite FROM prompts WHERE id=?', (new_id,))
         return r[0][0] if r else -1
 
-    click_until(hwnd, 568, 249, lambda: fav_val() == 1, what='收藏')
+    click_until(hwnd, 644, 226, lambda: fav_val() == 1, what='收藏')
     check('favorite_on', fav_val() == 1, fav_val())
-    click_until(hwnd, 568, 249, lambda: fav_val() == 0, what='取消收藏')
+    click_until(hwnd, 644, 226, lambda: fav_val() == 0, what='取消收藏')
     check('favorite_off', fav_val() == 0, fav_val())
 
     # ---------- 3) 复制到剪贴板 ----------
     clear_clipboard()
-    ok = click_until(hwnd, 672, 249, lambda: 'E2E验收' in get_clipboard(), what='复制')
+    ok = click_until(hwnd, 748, 226, lambda: 'E2E验收' in get_clipboard(), what='复制')
     check('copy_clipboard', ok, get_clipboard()[:30])
 
     # ---------- 4) 填充变量对话框 ----------
     dlg = None
     for i in range(4):
-        click_client(hwnd, 882, 249)     # 填充变量
+        click_client(hwnd, 984, 226)     # 填充变量
         dlg = wait_window('填充变量', 2.5)
         if dlg:
             break
@@ -409,19 +409,19 @@ def main():
         time.sleep(0.5)
 
     # ---------- 5) 搜索 ----------
-    ok = fill_field(hwnd, 180, 88, '周报')
+    ok = fill_field(hwnd, 560, 32, '周报')
     check('search_typed', ok)
     time.sleep(0.5)
     shot(hwnd, 'e2e_06_search.png')
-    click_client(hwnd, 90, 176)          # 点第一条搜索结果
+    click_client(hwnd, 200, 196)         # 点第一条搜索结果
     time.sleep(0.4)
     shot(hwnd, 'e2e_07_search_selected.png')
     check('search_result_loaded', any('项目周报' in t for t in child_texts(hwnd)))
 
     # ---------- 6) 选“小红书文案”，规则润色 → 应用结果 → 保存 ----------
-    fill_field(hwnd, 180, 88, '小红书')
+    fill_field(hwnd, 560, 32, '小红书')
     time.sleep(0.5)
-    click_client(hwnd, 90, 176)
+    click_client(hwnd, 200, 196)
     time.sleep(0.4)
     check('row_selected_xhs', any(t == '小红书文案' for t in child_texts(hwnd)))
     before = db_query('SELECT body FROM prompts WHERE title=?', ('小红书文案',))
@@ -432,19 +432,19 @@ def main():
         cur = child_texts(hwnd)
         return len([t for t in cur if t not in before_texts and len(t) > 20]) > 0
 
-    click_until(hwnd, 642, 565, polished, tries=4, wait=0.6, what='润色')
+    click_until(hwnd, 718, 595, polished, tries=4, wait=0.6, what='润色')
     shot(hwnd, 'e2e_08_polish.png')
-    click_client(hwnd, 744, 565)         # 应用结果
+    click_client(hwnd, 823, 595)         # 应用结果
     time.sleep(0.4)
 
     def body_changed():
         r = db_query('SELECT body FROM prompts WHERE title=?', ('小红书文案',))
         return bool(r) and r[0][0] != before_body
 
-    click_client(hwnd, 464, 249)         # 保存
+    click_client(hwnd, 538, 226)         # 保存
     time.sleep(0.5)
     if not body_changed():
-        click_until(hwnd, 464, 249, body_changed, what='保存润色结果')
+        click_until(hwnd, 538, 226, body_changed, what='保存润色结果')
     after_res = db_query('SELECT body FROM prompts WHERE title=?', ('小红书文案',))
     after_body = after_res[0][0] if after_res else ''
     check('polish_applied_saved', after_body != before_body and len(after_body) > 0,
@@ -454,7 +454,7 @@ def main():
     # ---------- 7) 删除 + 确认弹窗 ----------
     conf = None
     for i in range(4):
-        click_client(hwnd, 987, 249)     # 删除
+        click_client(hwnd, 1098, 226)    # 删除
         conf = wait_window('删除提示词', 2.5)
         if conf:
             break
@@ -464,12 +464,12 @@ def main():
         print('conf focus=%s fg=%s want=%s title=%r' % (okf, user32.GetForegroundWindow(), conf, title_of(user32.GetForegroundWindow())))
         time.sleep(0.4)
         shot(conf, 'e2e_10_confirm.png')
-        # 自研中文确认对话框：主按钮（删除）在客户区约 (285,155)
+        # 自研中文确认对话框：主按钮（删除）在客户区约 (322,219)
         pt = wt.POINT(0, 0)
         user32.ClientToScreen(conf, ctypes.byref(pt))
         print('conf origin', pt.x, pt.y)
         for i in range(3):
-            click_screen(pt.x + 285, pt.y + 155, 0.4)
+            click_screen(pt.x + 322, pt.y + 219, 0.4)
             if not user32.IsWindowVisible(conf):
                 break
         if user32.IsWindowVisible(conf):
@@ -482,7 +482,7 @@ def main():
     left = db_query('SELECT COUNT(*) FROM prompts WHERE title=?', ('小红书文案',))[0][0]
     check('deleted_from_db', left == 0, left)
     # 清空搜索看全量
-    fill_field(hwnd, 180, 88, '', clear=True)
+    fill_field(hwnd, 560, 32, '', clear=True)
     time.sleep(0.5)
     total = db_query('SELECT COUNT(*) FROM prompts')[0][0]
     check('count_after_delete', total == 5, total)
@@ -496,17 +496,17 @@ def main():
             return False
         return ('theme=' + val) in open(ini, 'r', encoding='utf-8', errors='ignore').read().lower()
 
-    click_until(hwnd, 1126, 34, lambda: theme_is('dark'), what='深色主题')
+    click_until(hwnd, 1114, 32, lambda: theme_is('dark'), what='深色主题')
     time.sleep(0.3)
     shot(hwnd, 'e2e_12_dark.png')
     ini_text = open(ini, 'r', encoding='utf-8', errors='ignore').read() if os.path.exists(ini) else ''
     check('theme_saved_dark', 'theme=dark' in ini_text.lower(), ini_text.replace('\n', ' | ')[:100])
-    click_until(hwnd, 1126, 34, lambda: theme_is('light'), what='浅色主题')
+    click_until(hwnd, 1114, 32, lambda: theme_is('light'), what='浅色主题')
 
     # ---------- 9) 设置对话框 ----------
     sd = None
     for i in range(4):
-        click_client(hwnd, 1019, 34)     # 设置
+        click_client(hwnd, 1156, 32)     # 设置
         sd = wait_window('设置', 2.5)
         if sd:
             break
