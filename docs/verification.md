@@ -71,7 +71,7 @@ python scripts\mcp_e2e.py
 
 - 排版门禁 `check_md_layout.ps1`：0 违规（短能力矩阵均满足列数、行数与单元格长度限制；无框线字符、无 Tab 对齐、无字符制图）。
 - 隐私门禁 `check_submit_privacy.ps1`：0 违规（无机器名、无硬件型号、无盘符绝对路径、无用户名与凭据）。
-- 仓库审计 `audit_repo.py`：LCL 界面工程均以 `.lfm` 与 `.pas` 成对交付，纯代码创建标准控件的违规计数为 0。
+- 仓库审计 `audit_repo.py`：PascalMake 干跑通过（2 工程，2 个 `.lpi`）；LCL 界面工程 1 个，分类 `mixed`（4 个 `.lfm` + `.pas` 设计器窗体；`code_forms=1` 为自绘控件库 `ZPromptStudio.UiKit.pas`，它是控件类单元而非窗体，不承载布局，布局全在 4 个 `.lfm` 中，理由见 `docs/DESIGN.md`）；纯代码拼窗体的违规计数为 0。
 
 ## 8. 未验证与已知缺口
 
