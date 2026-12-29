@@ -38,6 +38,9 @@ flowchart LR
 - `ZPromptStudio/ZPromptStudio.VarsForm.pas` — 变量填充对话框：两列表格、实时预览、未填提醒。
 - `ZPromptStudio/ZPromptStudio.ConfirmForm.pas` — 中文确认对话框（替代系统 `MessageDlg` 的英文按钮）。
 - `ZPromptStudio/ZPromptStudio.Theme.pas` — 浅色与深色语义色板及各类控件的统一样式套用函数。
+- `ZPromptStudio/ZPromptStudio.GdiPlus.pas` — GDI+ 扁平绑定（复用自 Z-Studio 渲染层）。
+- `ZPromptStudio/ZPromptStudio.Render.pas` — 抗锯齿绘制表面 `TZSurface`：圆角、渐变、文字、线、圆、弧与裁剪。
+- `ZPromptStudio/ZPromptStudio.UiKit.pas` — 自绘控件库：`TZPromptButton`、`TZPromptCard`、`TZPromptDialogHeader`、`TZPromptRail`、`TZPromptList`、图标与分隔/胶囊控件；`OnClick` 只由 LCL 触发一次。
 
 ## 数据流
 
@@ -82,6 +85,6 @@ sequenceDiagram
 ## 启动与退出
 
 - 启动：解析参数与数据目录 → 加载设置 → 打开数据库并种子模板 → 套用主题 → 注册热键与托盘 → 刷新列表与听写服务状态。
-- 设置里的「深色主题」按钮即时切换并写回 `settings.ini`，下次启动沿用。
+- 顶栏或左侧导航轨的主题按钮即时切换并写回 `settings.ini`，下次启动沿用。
 - 关闭主窗体即退出程序，并在销毁时注销热键、隐藏托盘图标、关闭数据库；托盘菜单提供「显示主窗口」「开始听写」「退出」，热键与托盘点击都会把主窗恢复并置前。
 - 验收参数（`--shot=`、`--shot-dialog=`、`--demo=`、`--smoke=`、`--theme=`）在完成对应动作后自动关闭程序，供截图脚本与自动冒烟使用。

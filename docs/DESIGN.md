@@ -77,3 +77,14 @@
 
 - 决策：`--shot=`、`--shot-dialog=`、`--demo=`、`--smoke=`、`--theme=` 只影响启动后的演示状态与截图落盘，再自动退出；正常启动不带这些参数时不注册定时器、不改变任何界面行为。
 - 原因：让截图与冒烟可复现，同时不把测试专用逻辑散进业务流程。
+
+## 对齐 Z 系 Flux Workbench：自绘 UiKit + GDI+ 表面
+
+- 决策：界面从「原生 LCL 控件 + 底色调色」升级为 Z 系统一视觉：复用 Z-Studio 的 GDI+ 扁平绑定与 `TZSurface` 抗锯齿表面，在 `ZPromptStudio.UiKit.pas` 自绘圆角按钮、卡片、导航轨、对话框头与提示词列表；窗体布局仍全部写在 `.lfm` 中。
+- 原因：原生 `TButton`、`TStringGrid` 无法响应自定义底色与圆角，在浅 / 深主题下与 Z 系其它工具观感割裂；自绘层与 Z-Studio 2.15 共用同一套控件形态与色板语义，也便于抗锯齿图标与高 DPI 清晰度。
+- 约束：自绘列表替代 `TStringGrid` 后，冒烟项 `grid_columns` 改为 `list_rows`；外部自动化脚本通过 `WM_GETTEXT` 兼容逻辑仍可按按钮标题定位。
+
+## 自绘控件只由 LCL 触发一次 OnClick
+
+- 决策：`TZPromptButton` 与 `TZPromptRail` 不在 `MouseDown` / `MouseUp` 中手动调用 `Click`，只在 `MouseDown` 记录命中项、`MouseUp` 复位按下态，由 `TControl.WMLButtonUp` 触发一次 `OnClick`。
+- 原因：LCL 在松开鼠标且指针仍在控件内时已自动触发 `Click`，手动再调一次会造成一次点击触发两次 `OnClick`，让收藏、主题切换这类 toggle 动作互相抵消（实测收藏后 DB 仍为 0、主题点按后仍为 light）。

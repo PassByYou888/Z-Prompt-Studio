@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Desktop UI rebuilt in the Z-series Flux Workbench style: 76px dark brand navigation rail (library / favorites / settings / theme), 64px top command bar, white rounded card workspace, indigo primary buttons, gradient dialog headers, owner-drawn prompt list with tag second line, usage pills and star markers; light and dark semantic palettes share one `TPromptPalette`.
+- Added custom-drawn UI layer: `ZPromptStudio.GdiPlus.pas` (flat GDI+ bindings), `ZPromptStudio.Render.pas` (antialiased `TZSurface`) and `ZPromptStudio.UiKit.pas` (`TZPromptButton`, `TZPromptCard`, `TZPromptDialogHeader`, `TZPromptRail`, `TZPromptList` and helpers) while keeping all forms as `.lfm` + `.pas` pairs.
+- Main window resized to 1280x820 (minimum 1140x720); settings 820x800; variables 720x600; confirm 520x260.
+- Fixed custom buttons/rail firing `OnClick` twice per mouse click (manual `Click` in mouse handlers plus LCL `WMLButtonUp`), which cancelled toggle actions such as favorite and theme.
+- Smoke check `grid_columns` replaced by `list_rows`; `--smoke` now 17/17 PASS. Screenshots 01-08 regenerated for the new UI.
+
 ## v1.0.0
 
 First public release: record -> polish -> store -> reuse on the local machine.

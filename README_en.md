@@ -22,6 +22,8 @@ Not doing: no global keyboard monitoring or key logging; no new ASR/TTS engine; 
 
 ## Screenshots
 
+The UI follows the Z-series Flux Workbench design language: a dark brand navigation rail on the left, a top command bar, white rounded card workspace, indigo primary buttons and matching light / dark semantic palettes.
+
 Main window, light theme with 5 demo prompts:
 
 ![Main window light](docs/images/01_main_light.png)
@@ -108,7 +110,7 @@ Tools: `prompt_list`, `prompt_search`, `prompt_add`, `prompt_get`, `prompt_delet
 ## Repository layout
 
 - `src/` — core library: Core, Store, Polish, ASR, Settings, Capture, CLI
-- `ZPromptStudio/` — desktop app, .lfm and .pas pairs: Main, SettingsForm, VarsForm, ConfirmForm, Theme
+- `ZPromptStudio/` — desktop app, .lfm and .pas pairs: Main, SettingsForm, VarsForm, ConfirmForm, Theme; custom-drawn UI layer: GdiPlus (flat GDI+ bindings), Render (antialiased TZSurface), UiKit (buttons, cards, rail, dialog header, owner-drawn list)
 - `ZPromptCLI/` — CLI and MCP entry point
 - `scripts/` — demo data, screenshots, real-input GUI E2E, MCP E2E
 - `docs/` — product, design, UI, architecture, reuse audit, verification, screenshots
@@ -124,7 +126,7 @@ Tools: `prompt_list`, `prompt_search`, `prompt_add`, `prompt_get`, `prompt_delet
 ## Verification summary (v1.0.0, local run)
 
 - `ZPromptCLI.exe --selftest`: 26/26 PASS
-- `ZPromptStudio.exe --smoke`: 16/16 PASS
+- `ZPromptStudio.exe --smoke`: 17/17 PASS
 - Real keyboard/mouse GUI E2E (`scripts/gui_e2e.py`): 25/25 PASS
 - MCP stdio E2E (`scripts/mcp_e2e.py`): 14/14 PASS
 - 8 screenshots, all single-window client area captures (`PrintWindow`, never reads the screen DC)

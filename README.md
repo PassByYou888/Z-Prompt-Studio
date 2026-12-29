@@ -22,6 +22,8 @@
 
 ## 界面截图
 
+界面按 Z 系 Flux Workbench 设计语言重写：左侧深色品牌导航轨、顶部命令栏、白色圆角卡片工作区、靛蓝主按钮与浅 / 深双主题语义色板。
+
 主界面（浅色，5 条演示数据）：
 
 ![主界面浅色](docs/images/01_main_light.png)
@@ -110,7 +112,7 @@ ZPromptCLI.exe --data=<目录>      # 指定数据目录（可放在任意命令
 ## 目录结构
 
 - `src/` — 核心库：Core、Store、Polish、ASR、Settings、Capture、CLI
-- `ZPromptStudio/` — 桌面主程序，.lfm 与 .pas 成对：Main、SettingsForm、VarsForm、ConfirmForm、Theme
+- `ZPromptStudio/` — 桌面主程序，.lfm 与 .pas 成对：Main、SettingsForm、VarsForm、ConfirmForm、Theme；界面自绘层：GdiPlus（GDI+ 扁平绑定）、Render（抗锯齿表面 TZSurface）、UiKit（按钮 / 卡片 / 导航轨 / 对话框头 / 自绘列表）
 - `ZPromptCLI/` — 命令行与 MCP 入口
 - `scripts/` — 演示数据、截图、真机端到端验收、MCP 验收脚本
 - `docs/` — 产品、设计、UI、架构、复用审计、验证记录与界面截图
@@ -132,7 +134,7 @@ ZPromptCLI.exe --data=<目录>      # 指定数据目录（可放在任意命令
 ## 验证摘要（v1.0.0，本机实测）
 
 - `ZPromptCLI.exe --selftest`：26/26 PASS
-- `ZPromptStudio.exe --smoke`：16/16 PASS
+- `ZPromptStudio.exe --smoke`：17/17 PASS
 - 真机键鼠端到端（`scripts/gui_e2e.py`）：25/25 PASS（真实点击与输入，核对 SQLite 与截图）
 - MCP stdio 端到端（`scripts/mcp_e2e.py`）：14/14 PASS
 - 界面截图 8 张，全部为单窗口客户区抓取（PrintWindow，不读屏幕 DC）

@@ -15,9 +15,13 @@
 .\build\bin\laz\ZPromptCLI.exe --selftest --data=.\build\selftest
 ```
 
-## 3. 桌面冒烟（16/16 PASS）
+## 3. 桌面冒烟（17/17 PASS）
 
-`ZPromptStudio.exe --data=<dir> --smoke=<txt>`，结果 `fails=0` 与 `Z_PROMPT_STUDIO_UI_SMOKE_OK`。覆盖：窗体可见、标题正确、列表四列、模板下拉项、数据库打开、写入、字段回读、界面搜索命中、切深色、切浅色、空原文润色安全、选中结构化模板、界面润色、应用润色、变量识别、删除。
+`ZPromptStudio.exe --data=<dir> --smoke=<txt>`，结果 `fails=0` 与 `Z_PROMPT_STUDIO_UI_SMOKE_OK`。覆盖：窗体可见、标题正确、自绘列表行数与当前行（`list_rows`，替代旧 TStringGrid 的 `grid_columns`）、模板下拉项、导航轨项、数据库打开、写入、字段回读、界面搜索命中、切深色、切浅色、空原文润色安全、选中结构化模板、界面润色、应用润色、变量识别、删除。
+
+```powershell
+.\build\bin\laz\ZPromptStudio.exe --data=.\build\smoke_data --smoke=.\build\smoke.txt
+```
 
 ## 4. 真机键鼠端到端（25/25 PASS）
 
@@ -33,6 +37,8 @@
 - 真实点击「删除」弹出中文确认框（`delete_confirm_open`），确认后对话框关闭、条目从库中删除（`delete_confirm_closed`、`deleted_from_db`、`count_after_delete`）。
 - 点击主题按钮写回 `settings.ini` 为 `dark`（`theme_saved_dark`）。
 - 打开设置对话框（`settings_dialog_open`），关闭退出（`app_exited`），退出后数据库完整（`db_intact_after_exit`）。
+
+2026-12-29 UI 按 Z 系 Flux Workbench 风格重写后的复测发现两个切换型按钮（收藏、主题）点一下会抵消：根因是自定义 `TZPromptButton`/`TZPromptRail` 在 `MouseUp`/`MouseDown` 里手动调用 `Click`，而 LCL `TControl.WMLButtonUp` 本身已触发一次 `OnClick`，一次点击触发两次。改为只由 LCL 触发 `OnClick` 后复测 25/25 PASS，CLI 自测 26/26、冒烟 17/17、MCP 14/14 同步回归通过。
 
 ```powershell
 python scripts\gui_e2e.py

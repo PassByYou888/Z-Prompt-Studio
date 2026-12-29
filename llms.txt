@@ -3,9 +3,9 @@
 Local prompt asset workbench for Windows (desktop GUI + CLI + MCP stdio server): record -> polish -> store -> reuse.
 
 - Project: Z-Prompt Studio (prompt library, prompt notes, prompt polish templates, variable placeholders, prompt reuse, MCP prompt tools).
-- Status: v1.0.0. A0 reuse audit, A1 core slice, A2 desktop UI, A3 CLI + MCP server, A4 docs and gates. CLI selftest 26/26, GUI smoke 16/16, real keyboard/mouse GUI E2E 25/25, MCP stdio E2E 14/14.
+- Status: v1.0.0. A0 reuse audit, A1 core slice, A2 desktop UI, A3 CLI + MCP server, A4 docs and gates. CLI selftest 26/26, GUI smoke 17/17, real keyboard/mouse GUI E2E 25/25, MCP stdio E2E 14/14.
 - Pipeline: capture (manual / clipboard / voice dictation via zASR-Studio audio file) -> polish with one of 4 templates (simplify, structured, role, translate; offline rules by default, optional OpenAI-compatible LLM) -> save to local SQLite -> search, tag-filter, favorite, copy or fill `{{variables}}` and reuse.
-- GUI: build/bin/laz/ZPromptStudio.exe (Lazarus/FPC LCL, .lfm + .pas pairs, light and dark themes, 1220x780 main window, tray icon, global hotkey Ctrl+Alt+P, settings and variable dialogs plus a Chinese confirm dialog).
+- GUI: build/bin/laz/ZPromptStudio.exe (Lazarus/FPC LCL, .lfm + .pas pairs, Z-series Flux Workbench style with dark navigation rail, top command bar and rounded cards, GDI+ antialiased custom-drawn UiKit, light and dark themes, 1280x820 main window, tray icon, global hotkey Ctrl+Alt+P, settings and variable dialogs plus a Chinese confirm dialog).
 - CLI: build/bin/laz/ZPromptCLI.exe [list|search|add|polish|export|import|tags|asr-health|asr|route|--mcp-stdio|--selftest|--version|--help].
 - MCP stdio server: ZPromptCLI.exe --mcp-stdio --data=<dir>; line-delimited JSON-RPC 2.0 (protocol 2024-11-05); 8 tools: prompt_list, prompt_search, prompt_add, prompt_get, prompt_delete, prompt_polish, prompt_transcribe, prompt_route.
 - Storage: <data-dir>/prompts.db (SQLite through system winsqlite3.dll) and <data-dir>/settings.ini. Data dir order: --data=<dir> > ZPROMPT_DATA_DIR > <exe-dir>/data.
