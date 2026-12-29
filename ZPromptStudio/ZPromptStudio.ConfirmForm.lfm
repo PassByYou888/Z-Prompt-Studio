@@ -1,0 +1,50 @@
+object ConfirmForm: TZPromptConfirmForm
+  Left = 0
+  Top = 0
+  Width = 480
+  Height = 200
+  Caption = '确认'
+  Constraints.MinHeight = 190
+  Constraints.MinWidth = 460
+  Color = 15790320
+  Font.Height = -13
+  Font.Quality = fqCleartypeNatural
+  Font.Name = 'Microsoft YaHei UI'
+  Position = poMainFormCenter
+  OnShow = FormShow
+  object LblMsg: TLabel
+    Left = 24
+    Top = 24
+    Width = 432
+    Height = 96
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = False
+    Caption = '确定要执行该操作吗？'
+    Font.Height = -14
+    Font.Quality = fqCleartypeNatural
+    ParentFont = False
+    WordWrap = True
+  end
+  object BtnOk: TButton
+    Left = 236
+    Top = 140
+    Width = 100
+    Height = 36
+    Anchors = [akTop, akRight]
+    Caption = '确定'
+    Default = True
+    TabOrder = 0
+    OnClick = BtnOkClick
+  end
+  object BtnCancel: TButton
+    Left = 356
+    Top = 140
+    Width = 100
+    Height = 36
+    Anchors = [akTop, akRight]
+    Cancel = True
+    Caption = '取消'
+    TabOrder = 1
+    OnClick = BtnCancelClick
+  end
+end

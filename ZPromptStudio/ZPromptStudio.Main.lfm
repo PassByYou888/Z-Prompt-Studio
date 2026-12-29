@@ -1,0 +1,575 @@
+object MainForm: TZPromptStudioForm
+  Left = 0
+  Top = 0
+  Width = 1220
+  Height = 780
+  Caption = 'Z-Prompt Studio — 本地提示词资产工作台'
+  Constraints.MinHeight = 640
+  Constraints.MinWidth = 1040
+  Color = 15790320
+  Font.Height = -13
+  Font.Quality = fqCleartypeNatural
+  Font.Name = 'Microsoft YaHei UI'
+  KeyPreview = True
+  Position = poScreenCenter
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  object PanelTop: TPanel
+    Left = 0
+    Top = 0
+    Width = 1220
+    Height = 66
+    Align = alTop
+    BevelOuter = bvNone
+    Caption = ''
+    TabOrder = 0
+    object LblBrand: TLabel
+      Left = 20
+      Top = 8
+      Width = 280
+      Height = 30
+      Caption = 'Z-Prompt Studio'
+      Font.Height = -23
+      Font.Quality = fqCleartypeNatural
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object LblSub: TLabel
+      Left = 20
+      Top = 40
+      Width = 480
+      Height = 18
+      Caption = '本地提示词资产工作台 · 记录 → 润色 → 存库 → 复用'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+    end
+    object BtnExport: TButton
+      Left = 760
+      Top = 18
+      Width = 104
+      Height = 30
+      Anchors = [akTop, akRight]
+      Caption = '导出 JSON'
+      TabOrder = 0
+      OnClick = BtnExportClick
+    end
+    object BtnImport: TButton
+      Left = 872
+      Top = 18
+      Width = 104
+      Height = 30
+      Anchors = [akTop, akRight]
+      Caption = '导入 JSON'
+      TabOrder = 1
+      OnClick = BtnImportClick
+    end
+    object BtnSettings: TButton
+      Left = 984
+      Top = 18
+      Width = 104
+      Height = 30
+      Anchors = [akTop, akRight]
+      Caption = '设置'
+      TabOrder = 2
+      OnClick = BtnSettingsClick
+    end
+    object BtnTheme: TButton
+      Left = 1096
+      Top = 18
+      Width = 104
+      Height = 30
+      Anchors = [akTop, akRight]
+      Caption = '深色主题'
+      TabOrder = 3
+      OnClick = BtnThemeClick
+    end
+  end
+  object PanelSearch: TPanel
+    Left = 0
+    Top = 66
+    Width = 1220
+    Height = 46
+    Align = alTop
+    BevelOuter = bvNone
+    Caption = ''
+    TabOrder = 1
+    object LblSearch: TLabel
+      Left = 18
+      Top = 14
+      Width = 32
+      Height = 18
+      Caption = '搜索'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+    end
+    object EditSearch: TEdit
+      Left = 56
+      Top = 9
+      Width = 250
+      Height = 28
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+      TabOrder = 0
+      TextHint = '标题 / 正文 / 标签'
+      OnChange = EditSearchChange
+    end
+    object LblTag: TLabel
+      Left = 320
+      Top = 14
+      Width = 32
+      Height = 18
+      Caption = '标签'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+    end
+    object ComboTag: TComboBox
+      Left = 356
+      Top = 9
+      Width = 130
+      Height = 28
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+      Style = csDropDownList
+      TabOrder = 1
+      OnChange = ComboTagChange
+    end
+    object ChkFav: TCheckBox
+      Left = 496
+      Top = 12
+      Width = 90
+      Height = 22
+      Caption = '只看收藏'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+      TabOrder = 2
+      OnChange = ChkFavChange
+    end
+    object BtnNew: TButton
+      Left = 594
+      Top = 8
+      Width = 86
+      Height = 30
+      Caption = '新建'
+      TabOrder = 3
+      OnClick = BtnNewClick
+    end
+    object BtnClip: TButton
+      Left = 688
+      Top = 8
+      Width = 112
+      Height = 30
+      Caption = '抓取剪贴板'
+      TabOrder = 4
+      OnClick = BtnClipClick
+    end
+    object BtnVoice: TButton
+      Left = 808
+      Top = 8
+      Width = 100
+      Height = 30
+      Caption = '语音听写'
+      TabOrder = 5
+      OnClick = BtnVoiceClick
+    end
+    object LblAsr: TLabel
+      Left = 920
+      Top = 14
+      Width = 280
+      Height = 18
+      Anchors = [akTop, akRight]
+      Caption = '听写服务：未检测'
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+    end
+  end
+  object PanelStatus: TPanel
+    Left = 0
+    Top = 756
+    Width = 1220
+    Height = 24
+    Align = alBottom
+    BevelOuter = bvNone
+    Caption = ''
+    TabOrder = 2
+    object LblStatus: TLabel
+      Left = 12
+      Top = 4
+      Width = 600
+      Height = 17
+      Caption = '就绪'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      ParentFont = False
+    end
+  end
+  object PanelMain: TPanel
+    Left = 0
+    Top = 112
+    Width = 1220
+    Height = 644
+    Align = alClient
+    BevelOuter = bvNone
+    Caption = ''
+    TabOrder = 2
+    object PanelList: TPanel
+      Left = 0
+      Top = 0
+      Width = 400
+      Height = 644
+      Align = alLeft
+      BevelOuter = bvNone
+      Caption = ''
+      TabOrder = 0
+      object LblListCaption: TLabel
+        Left = 0
+        Top = 0
+        Width = 400
+        Height = 28
+        Align = alTop
+        Caption = '  提示词库'
+        Font.Height = -14
+        Font.Quality = fqCleartypeNatural
+        Font.Style = [fsBold]
+        ParentFont = False
+        Layout = tlCenter
+      end
+      object GridPrompts: TStringGrid
+        Left = 0
+        Top = 28
+        Width = 400
+        Height = 616
+        Align = alClient
+        ColCount = 4
+        DefaultRowHeight = 30
+        FixedCols = 0
+        FixedRows = 1
+        Font.Height = -13
+        Font.Quality = fqCleartypeNatural
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRowSelect, goColSizing]
+        ParentFont = False
+        RowCount = 1
+        TabOrder = 0
+        OnClick = GridPromptsClick
+        ColWidths = (
+          196
+          118
+          46
+          30)
+        RowHeights = (
+          30)
+      end
+    end
+    object Splitter: TSplitter
+      Left = 400
+      Top = 0
+      Width = 6
+      Height = 644
+      Beveled = False
+      ResizeStyle = rsUpdate
+    end
+    object PanelDetail: TPanel
+      Left = 406
+      Top = 0
+      Width = 814
+      Height = 644
+      Align = alClient
+      BevelOuter = bvNone
+      Caption = ''
+      TabOrder = 2
+      object PanelMeta: TPanel
+        Left = 0
+        Top = 0
+        Width = 814
+        Height = 112
+        Align = alTop
+        BevelOuter = bvNone
+        Caption = ''
+        TabOrder = 0
+        object LblTitle: TLabel
+          Left = 12
+          Top = 6
+          Width = 40
+          Height = 18
+          Caption = '标题'
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+        object EditTitle: TEdit
+          Left = 12
+          Top = 26
+          Width = 786
+          Height = 28
+          Anchors = [akTop, akLeft, akRight]
+          Font.Height = -14
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+          TabOrder = 0
+          TextHint = '给这条提示词起个标题'
+        end
+        object LblTags: TLabel
+          Left = 12
+          Top = 60
+          Width = 130
+          Height = 18
+          Caption = '标签（逗号分隔）'
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+        object EditTags: TEdit
+          Left = 12
+          Top = 80
+          Width = 280
+          Height = 26
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+          TabOrder = 1
+          TextHint = '例如：工作,周报,写作'
+        end
+        object LblMeta: TLabel
+          Left = 306
+          Top = 84
+          Width = 480
+          Height = 18
+          Anchors = [akTop, akLeft, akRight]
+          Caption = '新建提示词（尚未保存）'
+          Font.Height = -12
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+      end
+      object PanelActions: TPanel
+        Left = 0
+        Top = 112
+        Width = 814
+        Height = 44
+        Align = alTop
+        BevelOuter = bvNone
+        Caption = ''
+        TabOrder = 1
+        object BtnSave: TButton
+          Left = 12
+          Top = 6
+          Width = 92
+          Height = 32
+          Caption = '保存'
+          TabOrder = 0
+          OnClick = BtnSaveClick
+        end
+        object BtnFavorite: TButton
+          Left = 112
+          Top = 6
+          Width = 92
+          Height = 32
+          Caption = '收藏'
+          TabOrder = 1
+          OnClick = BtnFavoriteClick
+        end
+        object BtnCopy: TButton
+          Left = 212
+          Top = 6
+          Width = 92
+          Height = 32
+          Caption = '复制'
+          TabOrder = 2
+          OnClick = BtnCopyClick
+        end
+        object BtnRoute: TButton
+          Left = 312
+          Top = 6
+          Width = 92
+          Height = 32
+          Caption = '回填窗口'
+          TabOrder = 3
+          OnClick = BtnRouteClick
+        end
+        object BtnVariables: TButton
+          Left = 412
+          Top = 6
+          Width = 110
+          Height = 32
+          Caption = '填变量生成'
+          TabOrder = 4
+          OnClick = BtnVariablesClick
+        end
+        object BtnDelete: TButton
+          Left = 530
+          Top = 6
+          Width = 92
+          Height = 32
+          Caption = '删除'
+          TabOrder = 5
+          OnClick = BtnDeleteClick
+        end
+        object LblActionsHint: TLabel
+          Left = 634
+          Top = 14
+          Width = 170
+          Height = 18
+          Anchors = [akTop, akLeft, akRight]
+          Caption = '提示：Ctrl+S 保存'
+          Font.Height = -12
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+      end
+      object PanelPolish: TPanel
+        Left = 0
+        Top = 408
+        Width = 814
+        Height = 236
+        Align = alBottom
+        BevelOuter = bvNone
+        Caption = ''
+        TabOrder = 3
+        object LblPolishTitle: TLabel
+          Left = 12
+          Top = 8
+          Width = 300
+          Height = 18
+          Caption = '润色与对比（原文保留，可随时恢复）'
+          Font.Height = -14
+          Font.Quality = fqCleartypeNatural
+          Font.Style = [fsBold]
+          ParentFont = False
+        end
+        object LblStyle: TLabel
+          Left = 12
+          Top = 38
+          Width = 32
+          Height = 18
+          Caption = '模板'
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+        object ComboStyle: TComboBox
+          Left = 52
+          Top = 32
+          Width = 130
+          Height = 28
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ItemHeight = 0
+          Items.Strings = (
+            '精简'
+            '结构化'
+            '角色设定'
+            '转英文')
+          ParentFont = False
+          Style = csDropDownList
+          TabOrder = 0
+        end
+        object BtnPolish: TButton
+          Left = 192
+          Top = 32
+          Width = 84
+          Height = 30
+          Caption = '润色'
+          TabOrder = 1
+          OnClick = BtnPolishClick
+        end
+        object BtnApplyPolish: TButton
+          Left = 284
+          Top = 32
+          Width = 110
+          Height = 30
+          Caption = '应用结果'
+          TabOrder = 2
+          OnClick = BtnApplyPolishClick
+        end
+        object BtnRestore: TButton
+          Left = 402
+          Top = 32
+          Width = 96
+          Height = 30
+          Caption = '恢复原文'
+          TabOrder = 3
+          OnClick = BtnRestoreClick
+        end
+        object LblPolishStatus: TLabel
+          Left = 510
+          Top = 38
+          Width = 290
+          Height = 18
+          Anchors = [akTop, akLeft, akRight]
+          Caption = '选择一个模板后点击“润色”'
+          Font.Height = -12
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+        end
+        object MemoPolish: TMemo
+          Left = 12
+          Top = 70
+          Width = 790
+          Height = 156
+          Anchors = [akTop, akLeft, akRight, akBottom]
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+          ReadOnly = True
+          ScrollBars = ssVertical
+          TabOrder = 4
+        end
+      end
+      object PanelBody: TPanel
+        Left = 0
+        Top = 156
+        Width = 814
+        Height = 252
+        Align = alClient
+        BevelOuter = bvNone
+        Caption = ''
+        TabOrder = 2
+        object LblBody: TLabel
+          Left = 0
+          Top = 0
+          Width = 814
+          Height = 26
+          Align = alTop
+          Caption = '  正文（支持 {{变量}} 占位符）'
+          Font.Height = -13
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+          Layout = tlCenter
+        end
+        object MemoBody: TMemo
+          Left = 0
+          Top = 26
+          Width = 814
+          Height = 226
+          Align = alClient
+          Font.Height = -14
+          Font.Quality = fqCleartypeNatural
+          ParentFont = False
+          ScrollBars = ssVertical
+          TabOrder = 0
+          WantTabs = True
+        end
+      end
+    end
+  end
+  object OpenDialogImport: TOpenDialog
+    Filter = 'JSON 文件|*.json|所有文件|*.*'
+    Title = '导入提示词 JSON'
+    Left = 20
+    Top = 720
+  end
+  object SaveDialogExport: TSaveDialog
+    Filter = 'JSON 文件|*.json|所有文件|*.*'
+    Title = '导出提示词 JSON'
+    Left = 60
+    Top = 720
+  end
+end
